@@ -1,4 +1,5 @@
 import { getStoredRef, clearStoredRef } from "./referral-capture";
+import { trackConversion } from "./conversion";
 
 /** Sessão do usuário no cliente (JWT em localStorage). Substitui o modo demo. */
 export interface SessionUser { id: string; email: string | null; name: string | null; tier: string; }
@@ -42,7 +43,7 @@ async function post(path: string, body: unknown) {
   const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.message ?? "Falha na autenticação.");
-  return data as { token: string; user: SessionUser };
+  return data as { token: string; user: SessionUser; isNew?: boolean };
 }
 
 /** Código de indicação guardado por `RefCapture` (ADR-0024) — só INFORMA a origem; quem credita é o servidor. */
@@ -59,6 +60,7 @@ export async function register(email: string, password: string, name?: string) {
   const ref = storedRef();
   const r = await post("/api/v1/auth/register", { email, password, name, ...(ref ? { ref } : {}) });
   setSession(r.token, r.user);
+  trackConversion("cadastro");
   clearRef(); // já usado no cadastro — não reenviar em logins futuros
   return r;
 }
@@ -71,6 +73,7 @@ export async function loginWithGoogle(idToken: string) {
   const ref = storedRef();
   const r = await post("/api/v1/auth/google", { idToken, ...(ref ? { ref } : {}) });
   setSession(r.token, r.user);
+  if (r.isNew) trackConversion("cadastro"); // conta antiga entrando não é cadastro
   clearRef(); // o servidor só credita se a conta for NOVA; conta existente ignora o ref
   return r;
 }

@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { captureRef } from "../lib/referral-capture";
 import { recordReferralClick } from "../lib/api";
+import { captureVisitOrigin } from "../lib/visit-origin";
 
 /**
  * Montado no layout raiz: captura `?ref=` em QUALQUER página (landing,
@@ -13,6 +14,8 @@ import { recordReferralClick } from "../lib/api";
  */
 export function RefCapture() {
   useEffect(() => {
+    // Origem da primeira visita (UTM/referrer), para o evento `cadastro` (lib/conversion.ts).
+    try { captureVisitOrigin(window.location.href, document.referrer, window.localStorage); } catch { /* idem */ }
     try {
       const code = captureRef(window.location.search, window.localStorage);
       if (!code) return;
