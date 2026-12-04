@@ -15,7 +15,12 @@ import { resolveAuthSecret } from "../common/auth-secret";
 function secret(): string { return resolveAuthSecret(); }
 function newId(): string { return "usr_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 
-export interface AuthResult { token: string; user: { id: string; email: string | null; name: string | null; tier: string }; }
+/**
+ * `isNew`: true só quando a chamada CRIOU a conta. A web usa para contar o evento
+ * `cadastro` no Vercel Analytics com a origem da visita; sem isso, o login com Google
+ * de conta antiga contaria como cadastro.
+ */
+export interface AuthResult { token: string; user: { id: string; email: string | null; name: string | null; tier: string }; isNew?: boolean; }
 
 @Injectable()
 export class AuthService {
@@ -63,7 +68,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(password, 10);
     const u = await this.users.create({ id: newId(), email, name: name ?? null, passwordHash, googleId: null, tier: "FREE" });
     await this.linkReferral(ref, u);
-    return this.result(u);
+    return { ...this.result(u), isNew: true };
   }
 
   async login(email: string, password: string): Promise<AuthResult> {
@@ -86,6 +91,7 @@ export class AuthService {
     if (!u) {
       u = await this.users.create({ id: newId(), email: p.email?.toLowerCase() ?? null, name: p.name ?? null, passwordHash: null, googleId: p.sub, tier: "FREE" });
       await this.linkReferral(ref, u); // só usuário NOVO — login de conta existente nunca vincula
+      return { ...this.result(u), isNew: true };
     }
     return this.result(u);
   }
