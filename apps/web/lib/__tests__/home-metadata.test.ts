@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import { metadata } from "../../app/page";
 import { ABOUT_OG_IMAGE, ABOUT_ORIGIN, ABOUT_URL, HOME_DESCRIPTION, HOME_TITLE, HOME_URL, buildAboutJsonLd, buildHomeJsonLd } from "../about";
 import { PLANS, fmtBRL } from "../plans";
+import { homeFaq } from "../home-faq";
+import { llmsText } from "../llms";
 
 const web = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
 
@@ -37,7 +39,8 @@ describe("metadata da landing", () => {
   it("a rota é de servidor (senão o Next ignora o metadata) e injeta o JSON-LD", () => {
     const src = readFileSync(web("app/page.tsx"), "utf8");
     expect(src).not.toMatch(/^\s*["']use client["']/m);
-    expect(src).toContain("buildHomeJsonLd()");
+    expect(src).toContain("buildHomeJsonLd(homeFaq())");
+    expect(src).toContain("<LandingPage faq={homeFaq()} />");
   });
 
   it("não chama de 'reais' retratos que são gerados por IA", () => {
@@ -70,5 +73,47 @@ describe("JSON-LD da landing", () => {
   it("WebSite com a URL canônica da home", () => {
     const site = graph.find((n) => n["@type"] === "WebSite")!;
     expect(site.url).toBe(HOME_URL);
+  });
+});
+
+describe("perguntas frequentes da landing (FAQPage)", () => {
+  const faq = homeFaq();
+  const graph = buildHomeJsonLd(faq)["@graph"];
+  const page = graph.find((n) => n["@type"] === "FAQPage") as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
+
+  it("3 a 5 perguntas, cada uma terminando em '?' e com resposta de tamanho que o robô aceita", () => {
+    expect(faq.length).toBeGreaterThanOrEqual(3);
+    expect(faq.length).toBeLessThanOrEqual(5);
+    for (const f of faq) {
+      expect(f.question.endsWith("?")).toBe(true);
+      expect(f.answer.length).toBeGreaterThanOrEqual(20);
+      expect(f.answer.length).toBeLessThanOrEqual(800);
+    }
+  });
+
+  it("o FAQPage declara exatamente as perguntas e respostas da lista visível", () => {
+    expect(page.mainEntity.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(faq.map((f) => [f.question, f.answer]));
+  });
+
+  it("sem lista, a home não declara FAQPage (nunca FAQ invisível)", () => {
+    expect(buildHomeJsonLd()["@graph"].some((n) => n["@type"] === "FAQPage")).toBe(false);
+  });
+
+  it("a landing renderiza a lista em <details>/<summary> e o llms.txt traz as mesmas respostas", () => {
+    const landing = readFileSync(web("components/LandingPage.tsx"), "utf8");
+    expect(landing).toMatch(/<summary[^>]*>\{f\.question\}<\/summary>/);
+    const txt = llmsText();
+    for (const f of faq) {
+      expect(txt).toContain(`### ${f.question}`);
+      expect(txt).toContain(f.answer);
+    }
+  });
+
+  it("responde às perguntas de compra que o monitor acompanha, sem prometer cálculo para pedigree real", () => {
+    const qs = faq.map((f) => f.question.toLowerCase()).join(" ");
+    expect(qs).toContain("genética de gatos");
+    expect(qs).toContain("aula de biologia");
+    expect(qs).toContain("endogamia");
+    expect(faq.find((f) => f.question.includes("endogamia"))!.answer).toContain("Não é uma calculadora para o pedigree de animais reais");
   });
 });

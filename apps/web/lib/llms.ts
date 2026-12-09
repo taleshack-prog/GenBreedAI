@@ -8,6 +8,7 @@ import {
 } from "./about";
 import { publicUrl } from "./public-routes";
 import { LESSONS, TEACHERS_TITLE, TEACHERS_URL } from "./teachers";
+import { homeFaq } from "./home-faq";
 
 const item = (i: AboutItem): string => `- ${i.title ? `${i.title}: ` : ""}${i.text}`;
 
@@ -25,6 +26,8 @@ export function llmsText(): string {
     for (const i of s.items ?? []) out.push(item(i));
     if (!s.items?.length && out[out.length - 1] === "") out.pop();
   }
+  out.push("", "## Perguntas frequentes");
+  for (const f of homeFaq()) out.push("", `### ${f.question}`, "", f.answer);
   out.push(
     "",
     "## Páginas",

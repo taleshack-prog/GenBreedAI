@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { LandingPage } from "../components/LandingPage";
 import { ABOUT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, HOME_URL, buildHomeJsonLd, serializeJsonLd } from "../lib/about";
+import { homeFaq } from "../lib/home-faq";
 
 export const metadata: Metadata = {
   title: HOME_TITLE,
@@ -25,8 +26,8 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildHomeJsonLd()) }} />
-      <LandingPage />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildHomeJsonLd(homeFaq())) }} />
+      <LandingPage faq={homeFaq()} />
     </>
   );
 }

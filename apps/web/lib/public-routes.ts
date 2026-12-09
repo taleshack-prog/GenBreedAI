@@ -17,7 +17,7 @@ export type PublicRoute = (typeof PUBLIC_ROUTES)[number];
  * Atualize a data aqui: o teste compara com o histórico do git e falha se ela ficar para trás.
  */
 export const ROUTE_LASTMOD: Record<PublicRoute, string> = {
-  "/": "2026-11-26",
+  "/": "2026-12-09",
   "/o-que-e": "2026-11-26",
   "/professores": "2026-11-26",
   "/termos": "2026-09-14",
@@ -27,7 +27,7 @@ export const ROUTE_LASTMOD: Record<PublicRoute, string> = {
 
 /** Arquivos (relativos a `apps/web/`) cujo conteúdo aparece em cada rota — o que o teste confere no git. */
 export const ROUTE_SOURCES: Record<PublicRoute, readonly string[]> = {
-  "/": ["app/page.tsx", "components/LandingPage.tsx", "lib/about.ts", "lib/plans.ts", "components/PlanPicker.tsx"],
+  "/": ["app/page.tsx", "components/LandingPage.tsx", "lib/about.ts", "lib/home-faq.ts", "lib/teachers.ts", "lib/plans.ts", "components/PlanPicker.tsx"],
   "/o-que-e": ["app/o-que-e/page.tsx", "lib/about.ts", "lib/plans.ts", "lib/gestation.ts", "../../packages/shared/src/breeds.ts", "../../packages/shared/src/species.ts"],
   "/professores": ["app/professores/page.tsx", "lib/teachers.ts", "lib/gestation.ts"],
   "/termos": ["app/termos/page.tsx"],
