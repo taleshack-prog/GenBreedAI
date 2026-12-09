@@ -9,6 +9,7 @@ import { Eyebrow } from "./Eyebrow";
 import { PlanPicker } from "./PlanPicker";
 import { InstallApp } from "./InstallApp";
 import { EcosystemFooter } from "./EcosystemFooter";
+import type { AboutFaq } from "../lib/about";
 
 const IMG_BASE = "https://img.genbreed.com.br/generated";
 
@@ -22,7 +23,8 @@ const GALLERY = [
   { hash: "46cf3178f6668e91e9459690d25e02855d1a3329b8bcdbe08fc9eba0a2ff0eb3", name: "Rottweiler", sub: "Canis familiaris" },
 ];
 
-export function LandingPage() {
+/** `faq` vem da rota de servidor (`lib/home-faq.ts`): a MESMA lista vira o `FAQPage` do JSON-LD. */
+export function LandingPage({ faq }: { faq: readonly AboutFaq[] }) {
   const router = useRouter();
 
   return (
@@ -127,10 +129,31 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 5. INSTALE O APP (PWA — no iPhone o aviso de gestação concluída só funciona com o app instalado) */}
+      {/* 5. PERGUNTAS FREQUENTES — as MESMAS do JSON-LD (FAQPage); o texto do <summary> é só a pergunta. */}
+      <section id="perguntas" className="px-5 py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl">
+          <Eyebrow color="#BF00FF">Perguntas frequentes</Eyebrow>
+          <h2 className="mb-8 text-center font-display text-2xl font-bold text-ink sm:text-3xl">Dúvidas antes de entrar no laboratório</h2>
+          <div className="space-y-3">
+            {faq.map((f, i) => (
+              <details key={f.question} open={i === 0} className="rounded-card border border-white/10 bg-bg-800/60 p-5">
+                <summary className="cursor-pointer font-display text-sm font-bold uppercase tracking-wide text-ink marker:text-cyan">{f.question}</summary>
+                <p className="mt-3 text-[0.85rem] leading-relaxed text-ink-muted">{f.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6 text-center">
+            <Link href="/professores" className="font-mono text-[0.75rem] uppercase tracking-wide text-cyan transition hover:underline">
+              Roteiros de aula para professores →
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* 6. INSTALE O APP (PWA — no iPhone o aviso de gestação concluída só funciona com o app instalado) */}
       <InstallApp />
 
-      {/* 6. RODAPÉ */}
+      {/* 7. RODAPÉ */}
       <footer className="border-t border-white/10 px-5 py-8">
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 text-center">
           <div className="font-display text-sm font-bold uppercase tracking-wide text-ink">GenBreed<span className="text-cyan">AI</span></div>

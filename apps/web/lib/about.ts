@@ -268,36 +268,47 @@ export const HOME_DESCRIPTION =
 
 /**
  * JSON-LD da landing: WebSite + o MESMO SoftwareApplication de `/o-que-e` (mesmo `@id`, para os buscadores juntarem as duas
- * páginas numa entidade só). Sem `featureList` e sem FAQ — esses só existem no texto de `/o-que-e`. As ofertas são as do
- * seletor de planos da landing (mesmo `plans.ts`).
+ * páginas numa entidade só) + `FAQPage` com as perguntas VISÍVEIS da landing (`lib/home-faq.ts`, passadas por `app/page.tsx`).
+ * Sem `featureList` — esse só existe no texto de `/o-que-e`. As ofertas são as do seletor de planos da landing (`plans.ts`).
  */
-export function buildHomeJsonLd(): JsonLdGraph {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `${HOME_URL}#website`,
-        url: HOME_URL,
-        name: "GenBreedAI",
-        inLanguage: "pt-BR",
-        publisher: { "@type": "Organization", name: ABOUT_PUBLISHER.name, url: ABOUT_PUBLISHER.url },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${ABOUT_URL}#app`,
-        name: "GenBreedAI",
-        url: ABOUT_ORIGIN,
-        description: ABOUT_LEAD,
-        applicationCategory: "GameApplication",
-        operatingSystem: "Web",
-        inLanguage: "pt-BR",
-        image: ABOUT_OG_IMAGE,
-        publisher: { "@type": "Organization", name: ABOUT_PUBLISHER.name, url: ABOUT_PUBLISHER.url },
-        offers: planOffers(),
-      },
-    ],
-  };
+export function buildHomeJsonLd(faq: readonly AboutFaq[] = []): JsonLdGraph {
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "WebSite",
+      "@id": `${HOME_URL}#website`,
+      url: HOME_URL,
+      name: "GenBreedAI",
+      inLanguage: "pt-BR",
+      publisher: { "@type": "Organization", name: ABOUT_PUBLISHER.name, url: ABOUT_PUBLISHER.url },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${ABOUT_URL}#app`,
+      name: "GenBreedAI",
+      url: ABOUT_ORIGIN,
+      description: ABOUT_LEAD,
+      applicationCategory: "GameApplication",
+      operatingSystem: "Web",
+      inLanguage: "pt-BR",
+      image: ABOUT_OG_IMAGE,
+      publisher: { "@type": "Organization", name: ABOUT_PUBLISHER.name, url: ABOUT_PUBLISHER.url },
+      offers: planOffers(),
+    },
+  ];
+  if (faq.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${HOME_URL}#faq`,
+      url: HOME_URL,
+      inLanguage: "pt-BR",
+      mainEntity: faq.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 /** Serialização segura para `<script type="application/ld+json">` (evita fechar a tag por engano). */
