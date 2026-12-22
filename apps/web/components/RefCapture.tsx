@@ -15,7 +15,7 @@ import { captureVisitOrigin } from "../lib/visit-origin";
 export function RefCapture() {
   useEffect(() => {
     // Origem da primeira visita (UTM/referrer), para o evento `cadastro` (lib/conversion.ts).
-    try { captureVisitOrigin(window.location.href, document.referrer, window.localStorage); } catch { /* idem */ }
+    try { captureVisitOrigin(window.location.href, document.referrer, window.localStorage, Date.now(), navigator.userAgent); } catch { /* idem */ }
     try {
       const code = captureRef(window.location.search, window.localStorage);
       if (!code) return;

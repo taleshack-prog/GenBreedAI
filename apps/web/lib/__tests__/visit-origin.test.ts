@@ -37,6 +37,18 @@ describe("origem da visita (evento cadastro)", () => {
       .toEqual({ origem: "instagram/-/-", peca: "/" });
     expect(s.data.has(ORIGIN_STORAGE_KEY)).toBe(true);
   });
+  it("navegador interno das redes não vira direto; volta do Stripe não é origem", () => {
+    expect(readVisitOrigin("https://genbreed.com.br/", "", "Mozilla/5.0 (iPhone) Instagram 300.0")).toEqual({ origem: "instagram/app/-", peca: "/" });
+    expect(readVisitOrigin("https://genbreed.com.br/?igsh=x", "")).toEqual({ origem: "instagram/link/-", peca: "/" });
+    expect(readVisitOrigin("https://genbreed.com.br/app/profile?billing=success", "https://checkout.stripe.com/")).toBeNull();
+  });
+  it("direto dá lugar ao primeiro canal de verdade, e só a ele", () => {
+    const s = mem();
+    captureVisitOrigin("https://genbreed.com.br/", "", s, 1_000);
+    expect(captureVisitOrigin("https://genbreed.com.br/signup", "https://genbreed.com.br/", s, 1_001)).toEqual({ origem: "direto", peca: "/" });
+    expect(captureVisitOrigin("https://genbreed.com.br/", "https://l.instagram.com/", s, 1_002)).toEqual({ origem: "ref/l.instagram.com", peca: "/" });
+    expect(captureVisitOrigin("https://genbreed.com.br/", "https://www.google.com/", s, 1_003)).toEqual({ origem: "ref/l.instagram.com", peca: "/" });
+  });
   it("storage quebrado não derruba nada", () => {
     const ruim: StorageLike = { getItem: () => { throw new Error("x"); }, setItem: () => {}, removeItem: () => {} };
     expect(captureVisitOrigin("https://genbreed.com.br/", "", ruim)).toBeNull();
