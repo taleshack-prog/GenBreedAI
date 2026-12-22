@@ -4,7 +4,7 @@ export const metadata = { title: "GenBreedAI · Privacidade" };
 
 export default function PrivacidadePage() {
   return (
-    <LegalPage title="Política de Privacidade" updated="26 de novembro de 2026">
+    <LegalPage title="Política de Privacidade" updated="22 de dezembro de 2026">
       <LegalSection title="1. Controlador">
         <p>
           O controlador dos dados pessoais tratados por este serviço é a <b>Hack Tech Farm</b> (empresa em constituição), sob
@@ -20,6 +20,10 @@ export default function PrivacidadePage() {
           <li>
             Dados de pagamento: o processamento de assinaturas e compras de créditos é feito pelo Stripe. O GenBreedAI <b>não armazena
             dados de cartão de crédito</b> — recebemos do Stripe apenas identificadores de cobrança e o status do pagamento.
+          </li>
+          <li>
+            Canal de chegada: por onde você chegou (por exemplo, Instagram ou uma busca) fica guardado no seu navegador por 90 dias. Quando você
+            cria a conta ou faz uma compra, contamos esse canal no site da Hack Tech Farm, sem seu nome, e-mail ou qualquer identificador.
           </li>
         </ul>
       </LegalSection>

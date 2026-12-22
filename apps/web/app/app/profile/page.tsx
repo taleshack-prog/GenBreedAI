@@ -7,6 +7,7 @@ import { NotifyButton } from "../../../components/NotifyButton";
 import { InstallApp } from "../../../components/InstallApp";
 import { REFERRAL_INTRO, REFERRAL_SUBSCRIPTION_RULE, referralPackRule, referralPackLine } from "../../../lib/referral-packs";
 import { getUser, clearSession } from "../../../lib/auth";
+import { trackCheckoutReturn } from "../../../lib/conversion";
 import { normalizeBiologicalSpecies } from "@genbreedai/shared";
 import { birthUsageLabel, nextAvailableLabel } from "../../../lib/quota-format";
 
@@ -33,6 +34,7 @@ export default function ProfilePage() {
   const [buyMsg, setBuyMsg] = useState<string | null>(null);
   const [dailyMsg, setDailyMsg] = useState<string | null>(null);
   useEffect(() => {
+    trackCheckoutReturn();
     // Tier efetivo (TierService: assinatura → granted_tiers → FREE) — nunca do
     // JWT nem de /billing/subscription sozinho, que só enxerga Stripe e por
     // isso mostraria FREE pra quem tem PHD concedido fora do Stripe.
